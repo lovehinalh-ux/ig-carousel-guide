@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IG 輪播範例模板｜山景背板版</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #1f211d;
+      --soil: #3a2a1e;
+      --muted: #735f4c;
+      --ash: #9b8c7c;
+      --amber: #c97a2b;
+      --line-soft: rgba(58, 42, 30, 0.15);
+      --line-amber: rgba(201, 122, 43, 0.35);
+      --shadow: 0 18px 44px rgba(54, 39, 24, 0.16);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 18px 56px;
+      background: #c8b89a;
+      font-family: "Noto Sans TC", sans-serif;
+      color: var(--ink);
+      display: grid;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .slide {
+      width: 405px;
+      height: 506px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 60px 35px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url("../../ig-carousels/assets/bg-mountain-bluegreen-real-v2.png") center center / cover no-repeat;
+      filter: brightness(1) saturate(0.9);
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to bottom,
+        rgba(255, 248, 238, 0.65) 0%,
+        rgba(255, 248, 238, 0.35) 30%,
+        rgba(255, 248, 238, 0.40) 55%,
+        rgba(255, 248, 238, 0.78) 100%);
+    }
+
+    .grid-frame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background-image:
+        linear-gradient(rgba(58, 42, 30, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(58, 42, 30, 0.08) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle, black, transparent 80%);
+      pointer-events: none;
+    }
+
+    .topbar,
+    .footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(58, 42, 30, 0.62);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      margin-top: auto;
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dots span { width: 4px; height: 4px; border-radius: 999px; background: rgba(201, 122, 43, 0.22); }
+    .dots span.on { width: 12px; background: var(--amber); }
+
+    .main {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .title-xl {
+      font-size: 34px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .title-lg {
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .body-md {
+      color: var(--soil);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .body-sm {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .rail-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      background: rgba(255, 253, 248, 0.88);
+      box-shadow: var(--shadow);
+    }
+
+    .quote-box {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-left: 4px solid var(--amber);
+      border-right: 4px solid var(--amber);
+      border-radius: 12px;
+      text-align: center;
+      background: rgba(255, 252, 247, 0.82);
+      box-shadow: var(--shadow);
+    }
+
+    .watermark {
+      position: absolute;
+      right: -32px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-5deg);
+      z-index: 3;
+      color: rgba(31, 39, 48, 0.03);
+      font-size: 300px;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>01</span><span>MOUNTAIN COVER</span></div>
+    <div class="main">
+      <div class="watermark">觀</div>
+      <div class="eyebrow">山景背板版</div>
+      <div class="title-xl">背景先退後<br><span style="color: var(--amber);">文字才會站出來</span></div>
+      <p class="body-sm" style="margin-top: 16px;">這版不是靠大卡做主體，而是用背景圖、遮罩與淡格線一起建立氣氛。</p>
+    </div>
+    <div class="footer"><span>@RAISEMEUP</span><div class="dots"><span class="on"></span><span></span><span></span></div></div>
+  </section>
+
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>02</span><span>MOUNTAIN NOTE</span></div>
+    <div class="main">
+      <div class="eyebrow">鋪陳頁</div>
+      <div class="title-lg">山景背板版適合<br>比較短、比較有氛圍的文案</div>
+      <div class="rail-box">
+        <p class="body-md">如果某頁需要長篇解釋、步驟很多、資訊密度高，通常就比較適合回到大卡版，而不是硬塞在這個版本裡。</p>
+      </div>
+    </div>
+    <div class="footer"><span>@RAISEMEUP</span><div class="dots"><span></span><span class="on"></span><span></span></div></div>
+  </section>
+
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>03</span><span>MOUNTAIN QUOTE</span></div>
+    <div class="main">
+      <div class="quote-box">
+        <div class="eyebrow" style="margin-bottom: 10px;">收束頁</div>
+        <div class="title-lg">當一句話本身夠強<br><span style="color: var(--amber);">就讓它留白一點</span></div>
+      </div>
+      <p class="body-sm" style="margin-top: 16px; text-align: center;">這版很適合金句頁、轉場頁、收尾頁與觀照句，不需要每張都做得很滿。</p>
+    </div>
+    <div class="footer"><span>@RAISEMEUP</span><div class="dots"><span></span><span></span><span class="on"></span></div></div>
+  </section>
+</body>
+</html>

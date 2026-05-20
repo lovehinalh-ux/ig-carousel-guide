@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>業力演算法 (完整版) - 修正場景版</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink:   #1f211d;
+      --soil:  #3a2a1e;
+      --muted: #735f4c;
+      --ash:   #9b8c7c;
+      --amber: #C97A2B;
+      --line-soft:  rgba(58, 42, 30, 0.15);
+      --line-amber: rgba(201, 122, 43, 0.38);
+      --shadow: 0 18px 44px rgba(54, 39, 24, 0.18);
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 18px 56px;
+      background: #b8a48a;
+      font-family: "Noto Sans TC", sans-serif;
+      color: var(--ink);
+      display: grid;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .slide {
+      width: 405px;
+      height: 506px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 52px 35px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url("./bg-mountain.png") center center / cover no-repeat;
+      filter: brightness(0.98) saturate(0.85) blur(1.2px);
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to bottom,
+        rgba(245, 230, 211, 0.85) 0%,
+        rgba(245, 230, 211, 0.65) 30%,
+        rgba(245, 230, 211, 0.70) 55%,
+        rgba(245, 230, 211, 0.92) 100%);
+    }
+
+    .grid-frame-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background-image:
+        linear-gradient(rgba(58, 42, 30, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(58, 42, 30, 0.08) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: radial-gradient(circle, black, transparent 80%);
+      pointer-events: none;
+    }
+
+    .topbar, .footer {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(58, 42, 30, 0.50);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .footer { margin-top: auto; }
+
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dots span { width: 4px; height: 4px; border-radius: 999px; background: rgba(201, 122, 43, 0.22); }
+    .dots span.on { width: 12px; height: 4px; border-radius: 999px; background: var(--amber); }
+
+    .main {
+      position: relative;
+      z-index: 4;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      margin-bottom: 10px;
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    em {
+      color: var(--amber);
+      font-style: normal;
+      font-weight: 700;
+    }
+
+    /* ── Cover ── */
+    .cover-border {
+      border-left: 4px solid var(--amber);
+      padding-left: 20px;
+    }
+    .title-cover {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.5;
+      color: var(--soil);
+      letter-spacing: 0.5px;
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.5);
+    }
+    .subtitle-cover {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── Body text ── */
+    .body-md {
+      font-size: 14.5px;
+      font-weight: 400;
+      color: var(--soil);
+      line-height: 1.95;
+    }
+    .body-sm {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+    .body-lg {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--soil);
+      line-height: 1.7;
+    }
+
+    /* ── Rail box (琥珀左框) ── */
+    .rail-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      background: rgba(255, 252, 247, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 4px 18px rgba(54, 39, 24, 0.09);
+    }
+
+    /* ── Layer stack ── */
+    .layer-stack { display: flex; flex-direction: column; gap: 9px; }
+    .layer-item {
+      padding: 11px 15px;
+      border-radius: 10px;
+      background: rgba(255, 252, 247, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 3px 12px rgba(54, 39, 24, 0.08);
+    }
+    .layer-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .layer-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--soil);
+      line-height: 1.7;
+    }
+
+    /* ── Poem / closing ── */
+    .poem-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .poem-main {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--soil);
+      line-height: 1.65;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
+    }
+    .poem-divider {
+      width: 32px;
+      height: 2px;
+      background: var(--amber);
+      border-radius: 999px;
+      margin: 16px auto;
+      opacity: 0.65;
+    }
+    .poem-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- S1：封面 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>01</span><span>SYSTEM ALERT</span></div>
+    <div class="main">
+      <div class="eyebrow">業力演算法</div>
+      <div class="cover-border">
+        <div class="title-cover">
+          人生反覆出現的壞事<br>
+          不是命不好<br>
+          而是<em>業力演算法</em>
+        </div>
+        <div class="subtitle-cover">
+          為什麼人生一直重複推播爛事？<br>真相跟<em>運氣無關</em>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span class="on"></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- S2：觀念翻轉 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>02</span><span>DECODE</span></div>
+    <div class="main">
+      <div class="eyebrow">翻轉認知</div>
+      <p class="body-md">
+        很多人以為業力是前世欠債<br>
+        或者老天有一本記帳本<br>
+        搞得這輩子活得很沈重
+      </p>
+      <div class="rail-box">
+        <p class="body-sm">
+          其實業力不是懲罰<br>
+          它只是根據你的<em>「點擊次數」</em><br>
+          在幫你自動推播人生內容
+        </p>
+      </div>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span></span><span class="on"></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3：系統機制 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>03</span><span>DATABASE</span></div>
+    <div class="main">
+      <div class="eyebrow">阿賴耶識大數據</div>
+      <p class="body-md">
+        這些無意識的信念<br>
+        其實都是一筆一筆的<em>數據</em>
+      </p>
+      <div style="margin-top:14px;">
+        <div class="layer-label" style="margin-bottom:8px;">心念訊號</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">憂慮 <em>（按讚 +1）</em></div>
+          </div>
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">憤怒 <em>（分享 +1）</em></div>
+          </div>
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">恐懼 <em>（停留 +1）</em></div>
+          </div>
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">嫉妒 <em>（點擊 +1）</em></div>
+          </div>
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">怨恨 <em>（按讚 +1）</em></div>
+          </div>
+          <div class="layer-item" style="padding:8px 12px;">
+            <div class="layer-text">焦慮 <em>（按讚 +1）</em></div>
+          </div>
+        </div>
+      </div>
+      <div class="rail-box">
+        <p class="body-sm">
+          系統不判斷善惡<br>
+          只記錄你反覆投入的心念
+        </p>
+      </div>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span></span><span></span><span class="on"></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4：慘痛結果 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>04</span><span>ERROR REPORT</span></div>
+    <div class="main">
+      <div class="eyebrow">那些不想再遇到的事</div>
+      <p class="body-md" style="margin-bottom: 16px;">
+        當相同的數據越來越多<br>
+        你就會被系統<em>標籤化</em>
+      </p>
+      <div class="rail-box">
+        <p class="body-sm">
+          演算法為了效率<br>
+          就會精準地推播<br>
+          <em><strong>更多類似的事件給你<br>
+          來符合你的「喜好」</strong></em>
+        </p>
+      </div>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span></span><span></span><span></span><span class="on"></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5：破局解方 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>05</span><span>ADMIN ACCESS</span></div>
+    <div class="main">
+      <div class="eyebrow">當下 擁有最高修改權限</div>
+      <div class="layer-stack">
+        <div class="layer-item" style="position:relative; display:flex; align-items:center;">
+          <div style="width:50%;">
+            <div class="layer-label">01 · 停止點擊</div>
+            <div class="layer-text" style="font-size:12.5px;">停止對抱怨<em>「按讚」</em></div>
+          </div>
+          <div style="position:absolute; left:56%; transform:translateX(-50%); color:var(--amber); font-size:14px;">→</div>
+          <div style="width:50%; padding-left:56px; font-size:14px; font-weight:700; color:var(--muted); letter-spacing:1px; line-height:1.5; text-align:left;">止觀<br><span style="font-size:10px; font-weight:500; letter-spacing:0.5px;">抽離自動導航的慣性</span></div>
+        </div>
+        <div class="layer-item" style="position:relative; display:flex; align-items:center;">
+          <div style="width:50%;">
+            <div class="layer-label">02 · 減少停留</div>
+            <div class="layer-text" style="font-size:12.5px;">減少對恐懼<em>「停留觀看」</em></div>
+          </div>
+          <div style="position:absolute; left:56%; transform:translateX(-50%); color:var(--amber); font-size:14px;">→</div>
+          <div style="width:50%; padding-left:56px; font-size:14px; font-weight:700; color:var(--muted); letter-spacing:1px; line-height:1.5; text-align:left;">不執取<br><span style="font-size:10px; font-weight:500; letter-spacing:0.5px;">鬆開對念頭的抓取</span></div>
+        </div>
+        <div class="layer-item" style="position:relative; display:flex; align-items:center;">
+          <div style="width:50%;">
+            <div class="layer-label">03 · 重新標籤</div>
+            <div class="layer-text" style="white-space:nowrap; font-size:12.5px;">對微小的美好<em>「一鍵轉發」</em></div>
+          </div>
+          <div style="position:absolute; left:56%; transform:translateX(-50%); color:var(--amber); font-size:14px;">→</div>
+          <div style="width:50%; padding-left:56px; font-size:14px; font-weight:700; color:var(--muted); letter-spacing:1px; line-height:1.5; text-align:left;">隨喜<br><span style="font-size:10px; font-weight:500; letter-spacing:0.5px;">主動放大善意頻率</span></div>
+        </div>
+      </div>
+      <p style="margin-top: 12px; font-size: 11px; color: var(--muted);">// 心念是輸入，現實是輸出——改變一個，另一個就跟著動</p>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span></span><span></span><span></span><span></span><span class="on"></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- S6：互動結尾 -->
+  <section class="slide">
+    <div class="grid-frame-overlay"></div>
+    <div class="topbar"><span>06</span><span>REWRITE</span></div>
+    <div class="main" style="align-items: center;">
+      <div class="poem-wrap">
+        <div class="poem-main">
+          每一次停留<br>
+          都在餵養一種心念
+        </div>
+        <div class="poem-divider"></div>
+        <div class="poem-sub">
+          從止觀、不執取、隨喜開始<br><br>
+          追蹤我，下一篇繼續聊<br>
+          怎麼真的改寫自己的演算法？
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>@raisemeup03201103</span>
+      <div class="dots">
+        <span></span><span></span><span></span><span></span><span></span><span class="on"></span>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

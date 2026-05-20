@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顯化與行動的底層邏輯 — IG 輪播</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-style: normal; }
+
+    :root {
+      --bg: #d6c2a6;
+      --surface: rgba(255, 250, 242, 0.88);
+      --surface-strong: rgba(255, 253, 248, 0.96);
+      --ink: #1f211d;
+      --soil: #3d2d21;
+      --muted: #735f4c;
+      --ash: #9b8c7c;
+      --amber: #c97a2b;
+      --amber-soft: #e6a25a;
+      --amber-pale: #f0cba2;
+      --amber-mist: #f7e6d2;
+      --gray-light: #d8d0c7;
+      --gray-soft: #b9afa5;
+      --gray-smoke: #8b8178;
+      --line-soft: rgba(61, 45, 33, 0.14);
+      --line-amber: rgba(201, 122, 43, 0.35);
+      --shadow: 0 18px 44px rgba(54, 39, 24, 0.16);
+
+      --text-2xs: 10px;
+      --text-xs: 11px;
+      --text-sm: 12.5px;
+      --text-md: 15px;
+      --text-lg: 20px;
+      --text-xl: 26px;
+
+      --weight-regular: 400;
+      --weight-medium: 500;
+      --weight-bold: 700;
+      --weight-black: 900;
+
+      --leading-tight: 1.45;
+      --leading-base: 1.72;
+      --leading-loose: 1.88;
+
+      --space-1: 6px;
+      --space-2: 10px;
+      --space-3: 14px;
+      --space-4: 18px;
+      --space-5: 24px;
+      --space-6: 32px;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --rail-width: 3px;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 24px 56px;
+      background:
+        radial-gradient(circle at top left, rgba(255, 243, 223, 0.9), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(228, 170, 106, 0.18), transparent 26%),
+        linear-gradient(180deg, #ddccb4 0%, #ccb396 100%);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .slide {
+      width: 405px;
+      height: 506px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      box-shadow: 0 16px 42px rgba(20, 30, 40, 0.32);
+      margin-bottom: 20px;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url("../../bg-mountain-blue.png") center center/cover no-repeat;
+      filter: brightness(1.0) saturate(0.85);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to bottom,
+        rgba(255, 248, 238, 0.65) 0%,
+        rgba(255, 248, 238, 0.35) 30%,
+        rgba(255, 248, 238, 0.40) 55%,
+        rgba(255, 248, 238, 0.78) 100%
+      );
+    }
+
+    .c {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 12px 18px 0;
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(30, 42, 58, 0.50);
+      letter-spacing: 2px;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      padding: 7px 14px;
+      position: relative;
+    }
+
+    .coord-line {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      bottom: 20px;
+      width: 1px;
+      background: rgba(201, 122, 43, 0.15);
+      z-index: 1;
+    }
+
+    .coord-line .tick {
+      position: absolute;
+      right: 0;
+      width: 4px;
+      height: 1px;
+      background: var(--amber);
+      opacity: 0.3;
+    }
+
+    .g {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center; 
+      align-items: flex-start;
+      text-align: left;
+      overflow: hidden;
+      padding: 16px 18px;
+      border: 1px solid rgba(201, 122, 43, 0.22);
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,252,247,0.96), rgba(248,238,223,0.90));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+    }
+
+    .g.centered {
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-line {
+      width: 30px;
+      height: 2px;
+      margin-bottom: 11px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--amber), var(--amber-soft));
+    }
+
+    .card-label {
+      margin-bottom: 10px;
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--amber);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .title {
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.45;
+      word-break: keep-all;
+      text-align: left;
+      width: 100%;
+    }
+
+    .title-lg {
+      color: var(--ink);
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.52;
+      word-break: keep-all;
+      width: 100%;
+    }
+
+    .body-sm {
+      color: var(--soil);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.8;
+      word-break: keep-all;
+      width: 100%;
+      text-align: left;
+    }
+
+    .body-md {
+      color: var(--soil);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.88;
+      word-break: keep-all;
+      width: 100%;
+      text-align: left;
+    }
+
+    .accent {
+      color: var(--amber);
+      font-weight: 900;
+    }
+
+    .quote-block {
+      margin-top: 12px;
+      padding-left: 13px;
+      border-left: 3px solid rgba(201, 122, 43, 0.48);
+      width: 100%;
+    }
+
+    .quote-block p {
+      color: var(--soil);
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.85;
+      word-break: keep-all;
+      text-align: left;
+    }
+
+    .soft-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border: 1px solid rgba(201, 122, 43, 0.22);
+      border-radius: 8px;
+      background: rgba(247, 230, 210, 0.46);
+      width: 100%;
+    }
+
+    .soft-box p {
+      color: var(--soil);
+      font-size: 11.8px;
+      font-weight: 700;
+      line-height: 1.76;
+      word-break: keep-all;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+      margin: 14px 0;
+    }
+
+    .focus-halo::after {
+      content: "";
+      position: absolute;
+      width: 228px;
+      height: 228px;
+      border-radius: 50%;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle, rgba(255, 249, 240, 0.76) 0%, rgba(255, 249, 240, 0.28) 40%, rgba(201, 122, 43, 0.10) 68%, rgba(201, 122, 43, 0) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cover-layout {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .v-label {
+      writing-mode: vertical-rl;
+      color: var(--amber);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      border-right: 1px solid rgba(201, 122, 43, 0.3);
+      padding-right: 8px;
+      flex-shrink: 0;
+      min-height: 182px;
+    }
+
+    .dash-cta {
+      margin-top: 14px;
+      padding: 11px 13px;
+      border: 1px dashed rgba(201, 122, 43, 0.36);
+      border-radius: 8px;
+      background: rgba(201, 122, 43, 0.05);
+      width: 100%;
+    }
+
+    .dash-cta p {
+      color: var(--soil);
+      font-size: 11.2px;
+      font-weight: 600;
+      line-height: 1.8;
+      word-break: keep-all;
+      text-align: center;
+    }
+
+    .foil-text {
+      background: linear-gradient(135deg, #8a4b08 0%, var(--amber) 25%, #e7a35a 50%, var(--amber) 75%, #8a4b08 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-block;
+      font-weight: 900;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px 14px;
+      color: rgba(30, 42, 58, 0.50);
+    }
+
+    .brand {
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(30, 42, 58, 0.20);
+    }
+
+    .dot.active {
+      width: 12px;
+      border-radius: 999px;
+      background: var(--amber);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- S1 / Cover | 大卡01 ／ 封面頁-頂部橘區版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">01 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="g" style="padding:0; overflow:hidden;">
+          <div style="background:rgba(201,122,43,0.12); border-bottom:1px solid rgba(201,122,43,0.22); padding:10px 18px; width:100%;">
+            <div class="card-label" style="margin-bottom:0;">MANIFESTATION / ACTION</div>
+          </div>
+          <div style="padding:14px 18px; width:100%;">
+            <div class="card-label" style="margin-bottom:14px; opacity:0.6;">CORE QUESTION</div>
+            <h1 class="title" style="font-size:26px; line-height:1.5;">
+              為什麼顯化之後<br>
+              <span class="accent">還是非得「行動」？</span>
+            </h1>
+            <div class="divider" style="margin: 18px 0;"></div>
+            <div class="body-sm" style="color:var(--muted); font-weight:500;">
+              很多人以為顯化就是躺平<br>
+              但結果通常只會顯化出滿滿的焦慮。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S2 / Context | 大卡02 ／ 情境鋪陳頁-場景開場版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">02 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="coord-line">
+          <div class="tick" style="top:25%"></div><div class="tick" style="top:50%"></div><div class="tick" style="top:75%"></div>
+        </div>
+        <div class="g centered">
+          <div class="card-line"></div>
+          <div class="card-label">DEFAULT PROGRAM</div>
+          <div class="body-md" style="color:var(--muted); margin-bottom:16px; text-align:center;">
+            我們大腦的底層邏輯<br>
+            大都被寫入了「不能不勞而獲」的程式
+          </div>
+          <div class="quote-block">
+            <p>
+              如果不給點行動<br>
+              你的潛意識就會產生雜訊：<br><br>
+              「這真的可能嗎？」<br>
+              「我有資格得到嗎？」<br><br>
+              這些噪音的頻寬大到<br>
+              會直接<span class="accent">蓋過你的顯化願景</span>。
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 / Insight Logic | 大卡04 ／ 發現轉折頁-標準發現版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">03 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="coord-line">
+          <div class="tick" style="top:25%"></div><div class="tick" style="top:50%"></div><div class="tick" style="top:75%"></div>
+        </div>
+        <div class="g centered">
+          <div class="card-line"></div>
+          <div class="card-label">NEW DISCOVERY</div>
+          <h2 class="title-lg" style="margin-bottom:16px;">行動不是為了「換取」結果</h2>
+          <div class="soft-box" style="margin-top:0;">
+            <p style="font-size:14px; font-weight:900; color:var(--amber);">
+              而是為了「支持」自己的意識～
+            </p>
+          </div>
+          <div class="body-md" style="margin-top:16px;">
+            行動，是寫給潛意識的<span class="accent">「准許證」</span><br>
+            透過物理身體的移動<br>
+            去賄賂那個不相信奇蹟的腦袋<br><br>
+            讓大腦覺得：這是我應得的。
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 / Insight Synchronicity | 大卡04 ／ 發現轉折頁-橘框發現版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">04 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="g centered" style="border: 2px solid var(--amber);">
+          <div class="card-label">SYSTEM SYNC</div>
+          <div class="title-lg" style="margin: 20px 0;">
+            物理身體才真正跟靈魂<br>
+            的頻率<span class="accent">「同步」</span>了
+          </div>
+          <div class="divider"></div>
+          <div class="body-md">
+            這在系統運作上不叫努力<br><br>
+            這叫<span class="accent" style="font-size: 24px;">「校準」</span>。
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 / View | 大卡05 ／ 金句觀照頁-置中經典版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">05 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="g centered focus-halo">
+          <div class="card-label">THE GAME RULES</div>
+          <div class="title-lg" style="line-height:1.6;">
+            既然我們還在物質世界玩<br>
+            就先按照規則<br>
+            <span class="foil-text">稍微動一下吧～</span>
+          </div>
+          <div class="divider"></div>
+          <div class="body-sm" style="color:var(--muted); text-align:center;">
+            那不是為了做完<br>
+            是為了讓你內在那個懷疑的聲音<br>
+            安靜下來。
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S6 / Practice | 大卡06 ／ 收尾 CTA 頁-反思提問版 -->
+  <section class="slide">
+    <div class="c">
+      <div class="topbar">06 / 06 — @RAISEMEUP03201103</div>
+      <div class="main">
+        <div class="g centered">
+          <div class="card-line"></div>
+          <div class="card-label">PRACTICE</div>
+          <div class="body-md" style="margin-bottom:20px;">
+            你最近也有這種<br>
+            「顯化卡關」的感覺嗎？
+          </div>
+          <div class="title-lg" style="font-size:18px;">
+            試著做一件<span class="accent">最小的行動</span>
+          </div>
+          <div class="dash-cta">
+            <p>
+              回頭看看～頻率是不是就不一樣了。<br><br>
+              留言告訴我你的選擇 👇
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div class="brand">@RAISEMEUP03201103</div>
+        <div class="dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot active"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

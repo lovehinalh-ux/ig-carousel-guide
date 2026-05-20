@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IG 輪播設計母版</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #d6c2a6;
+      --surface: rgba(255, 250, 242, 0.88);
+      --surface-strong: rgba(255, 253, 248, 0.96);
+      --ink: #1f211d;
+      --soil: #3d2d21;
+      --muted: #735f4c;
+      --ash: #9b8c7c;
+      --amber: #c97a2b;
+      --amber-soft: #e6a25a;
+      --amber-pale: #f0cba2;
+      --amber-mist: #f7e6d2;
+      --gray-light: #d8d0c7;
+      --gray-soft: #b9afa5;
+      --gray-smoke: #8b8178;
+      --line-soft: rgba(61, 45, 33, 0.14);
+      --line-amber: rgba(201, 122, 43, 0.35);
+      --shadow: 0 18px 44px rgba(54, 39, 24, 0.16);
+
+      --text-2xs: 10px;
+      --text-xs: 11px;
+      --text-sm: 12.5px;
+      --text-md: 15px;
+      --text-lg: 20px;
+      --text-xl: 26px;
+
+      --weight-regular: 400;
+      --weight-medium: 500;
+      --weight-bold: 700;
+      --weight-black: 900;
+
+      --leading-tight: 1.45;
+      --leading-base: 1.72;
+      --leading-loose: 1.88;
+
+      --space-1: 6px;
+      --space-2: 10px;
+      --space-3: 14px;
+      --space-4: 18px;
+      --space-5: 24px;
+      --space-6: 32px;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --rail-width: 3px;
+    }
+
+    @keyframes fade-up {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shimmer-pass {
+      0% { transform: translateX(-120%); opacity: 0; }
+      18% { opacity: 0.78; }
+      55% { opacity: 0.32; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { box-shadow: 0 0 0 rgba(201, 122, 43, 0); }
+      50% { box-shadow: 0 0 20px rgba(201, 122, 43, 0.2); }
+    }
+
+    @keyframes mist-drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.42; }
+      50% { transform: translate3d(10px, -6px, 0) scale(1.04); opacity: 0.7; }
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 24px 56px;
+      background:
+        radial-gradient(circle at top left, rgba(255, 243, 223, 0.9), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(228, 170, 106, 0.18), transparent 26%),
+        linear-gradient(180deg, #ddccb4 0%, #ccb396 100%);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero {
+      padding: 28px 30px;
+      border: 1px solid rgba(201, 122, 43, 0.22);
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 250, 243, 0.9), rgba(250, 240, 228, 0.8));
+      box-shadow: var(--shadow);
+      animation: fade-up 700ms ease both;
+    }
+
+    .eyebrow {
+      margin-bottom: 10px;
+      font-size: var(--text-2xs);
+      font-weight: var(--weight-black);
+      letter-spacing: 2px;
+      color: var(--amber);
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: 30px;
+      font-weight: var(--weight-black);
+      line-height: 1.28;
+    }
+
+    .hero-title .accent {
+      color: var(--amber);
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: var(--text-md);
+      line-height: var(--leading-loose);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 22px 22px 20px;
+      border: 1px solid rgba(61, 45, 33, 0.12);
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      animation: fade-up 700ms ease both;
+    }
+
+    .panel h2 {
+      margin-bottom: 14px;
+      font-size: var(--text-lg);
+      font-weight: var(--weight-black);
+      line-height: 1.4;
+    }
+
+    .panel h3 {
+      margin-bottom: 10px;
+      color: var(--soil);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-black);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .panel + .panel { animation-delay: 80ms; }
+
+    .stack { display: grid; gap: 12px; }
+
+    .token-row,
+    .weight-row,
+    .line-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .token-row:last-child,
+    .weight-row:last-child,
+    .line-row:last-child {
+      border-bottom: 0;
+    }
+
+    .token-name {
+      color: var(--ash);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+      letter-spacing: 0.4px;
+    }
+
+    .type-2xs { font-size: var(--text-2xs); font-weight: var(--weight-black); letter-spacing: 2px; color: var(--amber); text-transform: uppercase; }
+    .type-xs { font-size: var(--text-xs); line-height: var(--leading-base); color: var(--soil); }
+    .type-sm { font-size: var(--text-sm); line-height: var(--leading-base); color: var(--soil); }
+    .type-md { font-size: var(--text-md); line-height: var(--leading-loose); color: var(--soil); }
+    .type-lg { font-size: var(--text-lg); line-height: var(--leading-tight); font-weight: var(--weight-bold); color: var(--ink); }
+    .type-xl { font-size: var(--text-xl); line-height: 1.34; font-weight: var(--weight-black); color: var(--ink); }
+
+    .weight-demo {
+      color: var(--soil);
+      font-size: var(--text-md);
+      line-height: 1.6;
+    }
+
+    .line-soft,
+    .line-strong,
+    .line-amber,
+    .line-double {
+      height: 1px;
+      border-radius: 999px;
+    }
+
+    .line-soft { background: var(--line-soft); }
+    .line-strong { height: 2px; background: rgba(61, 45, 33, 0.26); }
+    .line-amber { height: 3px; background: linear-gradient(90deg, var(--amber), var(--amber-soft)); }
+    .line-double {
+      height: 12px;
+      background:
+        linear-gradient(90deg, transparent, rgba(201, 122, 43, 0.6), transparent) top / 100% 2px no-repeat,
+        linear-gradient(90deg, transparent, rgba(201, 122, 43, 0.22), transparent) bottom / 100% 1px no-repeat;
+    }
+
+    .preview-card {
+      padding: 16px;
+      border: 1px solid rgba(201, 122, 43, 0.18);
+      border-radius: 12px;
+      background: var(--surface-strong);
+    }
+
+    .module-hero {
+      padding: 24px 20px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.92), rgba(249, 239, 224, 0.9));
+      border: 1px solid rgba(201, 122, 43, 0.18);
+    }
+
+    .module-rail-box {
+      padding: 12px 14px;
+      border-left: var(--rail-width) solid var(--amber);
+      border-radius: 0 10px 10px 0;
+      background: var(--surface-strong);
+    }
+
+    .module-quote {
+      position: relative;
+      overflow: hidden;
+      padding: 16px 18px;
+      border-left: var(--rail-width) solid var(--amber);
+      border-right: var(--rail-width) solid var(--amber);
+      border-radius: 10px;
+      background: var(--surface-strong);
+      animation: pulse-soft 3s ease-in-out infinite;
+    }
+
+    .module-quote::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 225, 0.8), transparent);
+      animation: shimmer-pass 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .module-compare {
+      padding: 12px 14px;
+      border: 1px solid rgba(201, 122, 43, 0.18);
+      border-radius: 10px;
+      background: var(--surface-strong);
+    }
+
+    .module-library {
+      display: grid;
+      gap: 12px;
+    }
+
+    .module-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(201, 122, 43, 0.16);
+      background: var(--surface-strong);
+    }
+
+    .module-name {
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: var(--weight-black);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .module-sample {
+      position: relative;
+      overflow: hidden;
+      min-height: 68px;
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 252, 247, 0.76);
+      border: 1px solid rgba(61, 45, 33, 0.08);
+    }
+
+    .module-sample-title {
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-black);
+      line-height: 1.55;
+    }
+
+    .module-sample-copy {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .module-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .module-layer-stack {
+      display: grid;
+      gap: 6px;
+    }
+
+    .module-layer-stack span {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(247, 230, 210, 0.62);
+      color: var(--soil);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: auto 58px 1fr;
+      gap: 10px;
+      align-items: center;
+      font-size: var(--text-xs);
+      color: var(--soil);
+    }
+
+    .compare-arrow {
+      display: grid;
+      gap: 2px;
+      justify-items: center;
+    }
+
+    .compare-arrow span {
+      color: var(--amber);
+      font-size: 9px;
+      font-weight: var(--weight-black);
+      letter-spacing: 1px;
+    }
+
+    .compare-arrow i {
+      display: block;
+      width: 100%;
+      height: 1px;
+      position: relative;
+      background: rgba(201, 122, 43, 0.4);
+      overflow: hidden;
+    }
+
+    .compare-arrow i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(231, 163, 90, 0.85), transparent);
+      animation: shimmer-pass 3.1s ease-in-out infinite;
+    }
+
+    .tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag-square,
+    .tag-pill,
+    .tag-outline,
+    .tag-dark,
+    .tag-ghost,
+    .tag-chip,
+    .tag-rail {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 30px;
+      padding: 0 12px;
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .tag-square {
+      border-radius: var(--radius-sm);
+      background: rgba(201, 122, 43, 0.12);
+      border: 1px solid rgba(201, 122, 43, 0.22);
+      color: var(--amber);
+    }
+
+    .tag-pill {
+      border-radius: var(--radius-pill);
+      background: rgba(255, 245, 232, 0.96);
+      border: 1px solid rgba(201, 122, 43, 0.2);
+      color: var(--soil);
+    }
+
+    .tag-outline {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(61, 45, 33, 0.2);
+      color: var(--soil);
+      background: transparent;
+    }
+
+    .tag-dark {
+      border-radius: var(--radius-sm);
+      background: rgba(61, 45, 33, 0.1);
+      border: 1px solid rgba(61, 45, 33, 0.14);
+      color: var(--ink);
+    }
+
+    .tag-ghost {
+      border-radius: var(--radius-pill);
+      color: var(--amber);
+      background: none;
+      border: 0;
+      padding: 0;
+      min-height: auto;
+    }
+
+    .tag-chip {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, rgba(201, 122, 43, 0.15), rgba(230, 162, 90, 0.12));
+      border: 1px solid rgba(201, 122, 43, 0.24);
+      color: var(--amber);
+    }
+
+    .tag-chip::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 244, 224, 0.85), transparent);
+      animation: shimmer-pass 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .tag-rail {
+      border-left: 3px solid var(--amber);
+      padding-left: 10px;
+      border-radius: 0;
+      color: var(--soil);
+      background: rgba(255, 252, 247, 0.8);
+    }
+
+    .effect-chip {
+      padding: 12px 14px;
+      border: 1px solid rgba(201, 122, 43, 0.18);
+      border-radius: 12px;
+      background: var(--surface-strong);
+    }
+
+    .effect-chip strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-black);
+      color: var(--ink);
+    }
+
+    .effect-chip p {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .effect-demo {
+      position: relative;
+      overflow: hidden;
+      min-height: 58px;
+      margin-bottom: 10px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 122, 43, 0.16);
+      background: rgba(255, 252, 247, 0.76);
+      color: var(--soil);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+    }
+
+    .demo-fade span {
+      animation: fade-up 1.4s ease-in-out infinite;
+    }
+
+    .demo-rail::before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: rgba(201, 122, 43, 0.25);
+    }
+
+    .demo-rail::after {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 8px;
+      width: 8px;
+      height: 30px;
+      background: linear-gradient(to bottom, transparent, rgba(201, 122, 43, 0.8), transparent);
+      animation: rail-scan 2.4s linear infinite;
+    }
+
+    .demo-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 244, 224, 0.9), transparent);
+      animation: shimmer-pass 2.6s ease-in-out infinite;
+    }
+
+    .demo-pulse {
+      animation: pulse-soft 2.1s ease-in-out infinite;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .swatch {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(61, 45, 33, 0.08);
+      background: var(--surface-strong);
+    }
+
+    .swatch-color {
+      height: 54px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .swatch label {
+      display: block;
+      color: var(--soil);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-bold);
+      line-height: 1.6;
+    }
+
+    .swatch small {
+      display: block;
+      color: var(--ash);
+      font-size: 10px;
+      font-weight: var(--weight-medium);
+      line-height: 1.5;
+    }
+
+    .layout-sample {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px dashed rgba(201, 122, 43, 0.35);
+      background: rgba(255, 252, 247, 0.62);
+    }
+
+    .layout-sample .mini-title {
+      font-size: var(--text-md);
+      font-weight: var(--weight-black);
+      line-height: 1.5;
+    }
+
+    .layout-sample .mini-copy {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .layout-cover {
+      justify-items: start;
+    }
+
+    .layout-reflection {
+      align-content: center;
+      min-height: 210px;
+    }
+
+    .term-table {
+      display: grid;
+      gap: 10px;
+    }
+
+    .term-header,
+    .term-row {
+      display: grid;
+      grid-template-columns: 110px 1.15fr 1fr 0.9fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .term-header {
+      padding: 0 0 8px;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--ash);
+      font-size: 10px;
+      font-weight: var(--weight-black);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .term-row {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line-soft);
+      color: var(--soil);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .term-row:last-child {
+      border-bottom: 0;
+    }
+
+    .term-name {
+      color: var(--ink);
+      font-weight: var(--weight-black);
+    }
+
+    .term-use {
+      color: var(--muted);
+    }
+
+    .term-fit {
+      font-weight: var(--weight-bold);
+      color: var(--soil);
+    }
+
+    .term-fit strong {
+      color: var(--amber);
+      font-weight: var(--weight-black);
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .command-card {
+      padding: 14px 14px 12px;
+      border: 1px solid rgba(201, 122, 43, 0.18);
+      border-radius: 12px;
+      background: var(--surface-strong);
+    }
+
+    .command-card strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-black);
+    }
+
+    .command-card p {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .atmosphere-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .mood-card {
+      position: relative;
+      min-height: 180px;
+      overflow: hidden;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(61, 45, 33, 0.12);
+      background: var(--surface-strong);
+    }
+
+    .mood-card h4 {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 8px;
+      font-size: var(--text-sm);
+      font-weight: var(--weight-black);
+      letter-spacing: 0.8px;
+      color: var(--soil);
+      text-transform: uppercase;
+    }
+
+    .mood-card p {
+      position: relative;
+      z-index: 2;
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .calligraphy-card::before {
+      content: "覺";
+      position: absolute;
+      right: 10px;
+      top: -10px;
+      color: rgba(86, 66, 52, 0.08);
+      font-size: 120px;
+      font-weight: 900;
+      line-height: 1;
+      transform: rotate(-6deg);
+    }
+
+    .ghost-words {
+      position: absolute;
+      inset: auto 16px 12px auto;
+      display: grid;
+      gap: 4px;
+      text-align: right;
+      color: rgba(201, 122, 43, 0.22);
+      font-size: 28px;
+      font-weight: var(--weight-black);
+      line-height: 1;
+    }
+
+    .mist-card::before,
+    .mist-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(16px);
+      animation: mist-drift 6s ease-in-out infinite;
+    }
+
+    .mist-card::before {
+      width: 120px;
+      height: 90px;
+      left: -10px;
+      bottom: 18px;
+      background: rgba(118, 133, 121, 0.18);
+    }
+
+    .mist-card::after {
+      width: 110px;
+      height: 72px;
+      right: -14px;
+      top: 24px;
+      background: rgba(201, 122, 43, 0.12);
+      animation-delay: 1.2s;
+    }
+
+    .fiber-card {
+      background:
+        linear-gradient(180deg, rgba(255, 252, 247, 0.96), rgba(248, 238, 223, 0.9)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(134, 115, 98, 0.018) 0,
+          rgba(134, 115, 98, 0.018) 1px,
+          transparent 1px,
+          transparent 7px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(134, 115, 98, 0.014) 0,
+          rgba(134, 115, 98, 0.014) 1px,
+          transparent 1px,
+          transparent 9px
+        );
+    }
+
+    .foil-text {
+      display: inline-block;
+      color: transparent;
+      background: linear-gradient(90deg, #ad6423 0%, #ebb36d 45%, #b86f2b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      text-shadow: 0 0 8px rgba(201, 122, 43, 0.08);
+    }
+
+    .glass-paper {
+      position: relative;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(255, 250, 243, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(11px);
+    }
+
+    .glass-paper::after {
+      content: "";
+      position: absolute;
+      inset: 12px auto auto 18px;
+      width: 110px;
+      height: 30px;
+      background: rgba(248, 239, 227, 0.82);
+      border: 1px solid rgba(201, 122, 43, 0.14);
+      transform: rotate(-1.8deg);
+      box-shadow: 0 10px 18px rgba(61, 45, 33, 0.05);
+    }
+
+    .glass-paper strong {
+      position: relative;
+      z-index: 2;
+    }
+
+    .grid-frame {
+      background:
+        linear-gradient(180deg, rgba(255, 252, 247, 0.96), rgba(248, 238, 223, 0.92));
+    }
+
+    .grid-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201, 122, 43, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 122, 43, 0.06) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 92%);
+      pointer-events: none;
+    }
+
+    .focus-halo::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 250, 239, 0.9) 0%, rgba(255, 250, 239, 0.26) 42%, rgba(255, 250, 239, 0) 74%);
+      pointer-events: none;
+    }
+
+    .vertical-sutra {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .vertical-sutra .sutra-rail {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 2px;
+      color: var(--amber);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-black);
+      text-align: center;
+      border-right: 1px solid rgba(201, 122, 43, 0.2);
+      padding-right: 10px;
+    }
+
+    .palette-alt {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .palette-alt span {
+      flex: 1;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(61, 45, 33, 0.08);
+    }
+
+    .mini-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(176, 63, 44, 0.32);
+      color: rgba(176, 63, 44, 0.82);
+      font-size: 14px;
+      font-weight: var(--weight-black);
+      background: rgba(176, 63, 44, 0.06);
+      transform: rotate(-4deg);
+    }
+
+    .image-band {
+      display: grid;
+      gap: 14px;
+    }
+
+    .combo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .combo-card {
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(61, 45, 33, 0.1);
+      background: var(--surface-strong);
+      box-shadow: 0 14px 28px rgba(54, 39, 24, 0.08);
+    }
+
+    .combo-visual {
+      position: relative;
+      min-height: 138px;
+      padding: 16px;
+      display: grid;
+      align-content: end;
+      gap: 10px;
+    }
+
+    .combo-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.04));
+    }
+
+    .combo-eyebrow {
+      position: relative;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: var(--weight-black);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      opacity: 0.88;
+    }
+
+    .combo-title {
+      position: relative;
+      z-index: 2;
+      font-size: 19px;
+      font-weight: var(--weight-black);
+      line-height: 1.35;
+    }
+
+    .combo-meta {
+      display: grid;
+      gap: 10px;
+      padding: 14px 14px 16px;
+      background: rgba(255, 252, 247, 0.92);
+    }
+
+    .combo-meta p {
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .combo-swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .combo-swatches span {
+      flex: 1;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(61, 45, 33, 0.08);
+    }
+
+    .quote-template-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .quote-template {
+      position: relative;
+      min-height: 154px;
+      overflow: hidden;
+      display: grid;
+      align-content: center;
+      gap: 10px;
+      padding: 18px 26px;
+      border-radius: 16px;
+      border: 1px solid rgba(61, 45, 33, 0.12);
+      background: var(--surface-strong);
+      box-shadow: 0 14px 28px rgba(54, 39, 24, 0.08);
+    }
+
+    .quote-template .template-label {
+      position: relative;
+      z-index: 2;
+      color: var(--amber);
+      font-size: 10px;
+      font-weight: var(--weight-black);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .quote-template .template-line {
+      position: relative;
+      z-index: 2;
+      color: var(--ink);
+      font-size: 24px;
+      font-weight: var(--weight-black);
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .quote-template .template-note {
+      position: relative;
+      z-index: 2;
+      color: var(--muted);
+      font-size: var(--text-xs);
+      line-height: var(--leading-loose);
+    }
+
+    .quote-template.rail-quote {
+      border-left: 4px solid var(--amber);
+      align-content: center;
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(248, 238, 224, 0.92));
+    }
+
+    .quote-template.double-quote {
+      text-align: center;
+      border-left: 4px solid var(--amber);
+      border-right: 4px solid var(--amber);
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.96), rgba(247, 230, 210, 0.92));
+    }
+
+    .quote-template.minimal-quote {
+      text-align: left;
+      background:
+        linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(245, 239, 232, 0.94)),
+        repeating-linear-gradient(
+          90deg,
+          rgba(134, 115, 98, 0.018) 0,
+          rgba(134, 115, 98, 0.018) 1px,
+          transparent 1px,
+          transparent 8px
+        );
+    }
+
+    .quote-template.minimal-quote::before {
+      content: "覺";
+      position: absolute;
+      right: 14px;
+      bottom: -34px;
+      color: rgba(86, 66, 52, 0.06);
+      font-size: 150px;
+      font-weight: var(--weight-black);
+      line-height: 1;
+    }
+
+    .quote-template.sutra-quote {
+      text-align: center;
+      background:
+        radial-gradient(circle at center, rgba(255, 250, 239, 0.95), transparent 58%),
+        linear-gradient(180deg, rgba(247, 234, 215, 0.96), rgba(234, 211, 181, 0.92));
+    }
+
+    .quote-template.sutra-quote .template-line {
+      color: transparent;
+      background: linear-gradient(90deg, #ad6423 0%, #ebb36d 45%, #b86f2b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .quote-template.question-quote {
+      align-content: start;
+      background:
+        linear-gradient(rgba(201, 122, 43, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201, 122, 43, 0.055) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(240, 203, 162, 0.24));
+      background-size: 24px 24px, 24px 24px, auto;
+    }
+
+    .quote-template.question-quote .template-line {
+      font-size: 22px;
+    }
+
+    .quote-template.stamp-quote {
+      background: linear-gradient(180deg, rgba(248, 245, 239, 0.98), rgba(236, 230, 221, 0.94));
+    }
+
+    .quote-template.stamp-quote::after {
+      content: "觀";
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(176, 63, 44, 0.32);
+      color: rgba(176, 63, 44, 0.82);
+      font-size: 15px;
+      font-weight: var(--weight-black);
+      background: rgba(176, 63, 44, 0.06);
+      transform: rotate(-4deg);
+    }
+
+    .footer-note {
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: rgba(255, 250, 244, 0.76);
+      border: 1px solid rgba(201, 122, 43, 0.16);
+      box-shadow: var(--shadow);
+      color: var(--muted);
+      font-size: var(--text-sm);
+      line-height: var(--leading-loose);
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 20px 14px 40px; }
+      .hero { padding: 22px 18px; }
+      .hero-title { font-size: 25px; }
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .token-row,
+      .weight-row,
+      .line-row { grid-template-columns: 92px 1fr; }
+      .compare-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">IG Carousel Master Template</div>
+      <h1 class="hero-title">IG 輪播設計母版<br><span class="accent">把字級、線條、標籤、配色與特效整理成可重複的視覺系統</span></h1>
+      <p class="hero-copy">這份不是某一篇輪播，而是日後製作 IG 輪播時優先參考的視覺母版。每次開始新作品時，先從這裡挑配色、版型、模組、標籤和效果語言，再進入單篇設計。</p>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>字級系統</h2>
+        <div class="stack">
+          <div class="token-row">
+            <div class="token-name">`--text-2xs`</div>
+            <div class="type-2xs">section label / topbar / eyebrow</div>
+          </div>
+          <div class="token-row">
+            <div class="token-name">`--text-xs`</div>
+            <div class="type-xs">適合註記、細說明、案例的第二層句子。</div>
+          </div>
+          <div class="token-row">
+            <div class="token-name">`--text-sm`</div>
+            <div class="type-sm">適合問題句、引導句、短說明內文。</div>
+          </div>
+          <div class="token-row">
+            <div class="token-name">`--text-md`</div>
+            <div class="type-md">適合主要段落、收束段、討論區塊。</div>
+          </div>
+          <div class="token-row">
+            <div class="token-name">`--text-lg`</div>
+            <div class="type-lg">適合小標題、結論型句子、強辨識段落。</div>
+          </div>
+          <div class="token-row">
+            <div class="token-name">`--text-xl`</div>
+            <div class="type-xl">適合封面標題、金句頁主句、經句頁焦點標題。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>字重系統</h2>
+        <div class="stack">
+          <div class="weight-row">
+            <div class="token-name">Regular 400</div>
+            <div class="weight-demo" style="font-weight: 400;">比較適合長說明，不適合承重句。</div>
+          </div>
+          <div class="weight-row">
+            <div class="token-name">Medium 500</div>
+            <div class="weight-demo" style="font-weight: 500;">適合正文與一般內文，保持溫柔但清楚。</div>
+          </div>
+          <div class="weight-row">
+            <div class="token-name">Bold 700</div>
+            <div class="weight-demo" style="font-weight: 700;">適合段落結論、重點語句、標籤。</div>
+          </div>
+          <div class="weight-row">
+            <div class="token-name">Black 900</div>
+            <div class="weight-demo" style="font-weight: 900;">適合封面標題、版面骨架、強識別區。</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>線條語言</h2>
+        <div class="stack">
+          <div class="line-row">
+            <div class="token-name">Soft divider</div>
+            <div class="line-soft"></div>
+          </div>
+          <div class="line-row">
+            <div class="token-name">Strong divider</div>
+            <div class="line-strong"></div>
+          </div>
+          <div class="line-row">
+            <div class="token-name">Amber line</div>
+            <div class="line-amber"></div>
+          </div>
+          <div class="line-row">
+            <div class="token-name">Double rail</div>
+            <div class="line-double"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>模組元件</h2>
+        <div class="module-library">
+          <div class="module-card">
+            <div class="module-name">MOD-01 / Cover Command</div>
+            <div class="module-sample">
+              <div class="module-sample-title">你看的不是事情<br><span style="color: var(--amber);">是你早就下好的定義</span></div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-02 / Rail Note</div>
+            <div class="module-sample" style="border-left: 4px solid var(--amber);">
+              <div class="module-sample-copy">左橘線資訊盒，適合放轉折、提醒、觀照句。</div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-03 / Long Quote</div>
+            <div class="module-sample" style="border-left: 4px solid var(--amber); border-right: 4px solid var(--amber); text-align: center;">
+              <div class="module-sample-title">覺察的起點不是改變<br><span style="color: var(--amber);">而是先看見</span></div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-04 / Definition Compare</div>
+            <div class="module-sample">
+              <div class="compare-row">
+                <strong>沒有馬上回訊息</strong>
+                <div class="compare-arrow"><span>下定義</span><i></i></div>
+                <span style="color: var(--ash);">他不在乎我</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-05 / Definition Tags</div>
+            <div class="module-sample">
+              <div class="module-tags">
+                <span class="tag-square">哭 = 軟弱</span>
+                <span class="tag-dark">焦慮 = 我有問題</span>
+                <span class="tag-ghost">純重點色</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-06 / Sutra Explain</div>
+            <div class="module-sample" style="text-align: center;">
+              <div class="module-sample-title"><span class="foil-text">諸法因緣生 · 諸法因緣滅</span></div>
+              <div class="module-sample-copy">原句 + 白話理解 + 觀照收束。</div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-07 / Reflection Prompt</div>
+            <div class="module-sample" style="border-left: 4px solid var(--amber);">
+              <div class="module-sample-copy">我對這件事，有什麼不知不覺的定義？</div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-08 / Layer Stack</div>
+            <div class="module-sample">
+              <div class="module-layer-stack">
+                <span>表層反應</span>
+                <span>深層記憶</span>
+                <span>底層定義</span>
+              </div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-09 / Case List</div>
+            <div class="module-sample">
+              <div class="module-sample-copy">有錢的人心機重 → 所以你潛意識排斥變有錢</div>
+              <div class="module-sample-copy">錢用了就會少 → 所以你捨不得花</div>
+            </div>
+          </div>
+          <div class="module-card">
+            <div class="module-name">MOD-10 / Seal Accent</div>
+            <div class="module-sample" style="display: flex; align-items: center; gap: 12px;">
+              <span class="mini-stamp">觀</span>
+              <div class="module-sample-copy">小印章只做點睛，不做主視覺。</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>標籤類型</h2>
+        <div class="tag-wrap">
+          <span class="tag-square">方標籤</span>
+          <span class="tag-pill">膠囊標籤</span>
+          <span class="tag-outline">外框膠囊</span>
+          <span class="tag-dark">深色標籤</span>
+          <span class="tag-ghost">純重點色</span>
+          <span class="tag-chip">shimmer chip</span>
+          <span class="tag-rail">左導軌標籤</span>
+        </div>
+        <div class="badge-row">
+          <span class="tag-square">哭 = 軟弱</span>
+          <span class="tag-dark">生氣 = 我不對</span>
+          <span class="tag-pill">覺察練習</span>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>特殊效果庫</h2>
+        <div class="stack">
+          <div class="effect-chip">
+            <div class="effect-demo demo-fade"><span>Fade-up reveal</span></div>
+            <strong>1. Fade-up reveal</strong>
+            <p>適合封面標題、小標、反思區塊。用來建立節奏，不會過度搶焦點。</p>
+          </div>
+          <div class="effect-chip">
+            <div class="effect-demo demo-rail"><span>Rail scan</span></div>
+            <strong>2. Rail scan</strong>
+            <p>適合座標線、偵測線、系統感頁面。像「正在掃描你的定義」。</p>
+          </div>
+          <div class="effect-chip">
+            <div class="effect-demo demo-shimmer"><span>Shimmer pass</span></div>
+            <strong>3. Shimmer pass</strong>
+            <p>適合經句、金句卡、chip 標籤。要低對比，不然會像電商促銷。</p>
+          </div>
+          <div class="effect-chip">
+            <div class="effect-demo demo-pulse"><span>Soft pulse</span></div>
+            <strong>4. Soft pulse</strong>
+            <p>適合重要卡片外框、金句邊線。不是閃爍，是呼吸感。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>顏色樣本</h2>
+        <div class="swatch-grid">
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--ink);"></div>
+            <label>Ink</label>
+            <small>主文字 / 最深標題</small>
+            <small>#1f211d</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--soil);"></div>
+            <label>Soil</label>
+            <small>正文 / 穩定內文</small>
+            <small>#3d2d21</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--muted);"></div>
+            <label>Muted</label>
+            <small>次要文字 / 柔和說明</small>
+            <small>#735f4c</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--amber);"></div>
+            <label>Amber</label>
+            <small>主強調色 / 主線條</small>
+            <small>#c97a2b</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--amber-soft);"></div>
+            <label>Amber Soft</label>
+            <small>輔助亮橘 / 漸層末端</small>
+            <small>#e6a25a</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--amber-pale);"></div>
+            <label>Amber Pale</label>
+            <small>淡橘底 / 溫暖區塊</small>
+            <small>#f0cba2</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--amber-mist);"></div>
+            <label>Amber Mist</label>
+            <small>超淡橘霧 / 紙感背景</small>
+            <small>#f7e6d2</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--gray-light);"></div>
+            <label>Gray Light</label>
+            <small>淺灰底 / 次要面板</small>
+            <small>#d8d0c7</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--gray-soft);"></div>
+            <label>Gray Soft</label>
+            <small>暖灰輔助字 / 邊框</small>
+            <small>#b9afa5</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: var(--gray-smoke);"></div>
+            <label>Gray Smoke</label>
+            <small>淺灰深階 / 次要標示</small>
+            <small>#8b8178</small>
+          </div>
+          <div class="swatch">
+            <div class="swatch-color" style="background: linear-gradient(180deg, rgba(255, 252, 247, 1), rgba(250, 239, 224, 1));"></div>
+            <label>Paper Pair</label>
+            <small>主卡片底 / 柔面質感</small>
+            <small>surface blend</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>版型骨架</h2>
+        <div class="stack">
+          <div class="layout-sample layout-cover">
+            <div class="eyebrow">cover layout</div>
+            <div class="mini-title">主標題 + 副標題 + 留白</div>
+            <div class="mini-copy">適合封面與核心命題頁。重點是讓視線只停兩次。</div>
+          </div>
+          <div class="layout-sample">
+            <div class="eyebrow">list layout</div>
+            <div class="mini-title">題目 + 4~5 條案例 + 底部收束句</div>
+            <div class="mini-copy">適合情緒、金錢、信念等條列頁。</div>
+          </div>
+          <div class="layout-sample">
+            <div class="eyebrow">compare layout</div>
+            <div class="mini-title">情境 → 下定義 → 結果</div>
+            <div class="mini-copy">適合關係頁、判斷頁、錯誤推論頁。</div>
+          </div>
+          <div class="layout-sample layout-reflection">
+            <div class="eyebrow">reflection layout</div>
+            <div class="mini-title">經句 / 金句 + 覺察段 + 提問</div>
+            <div class="mini-copy">適合後段收束、觀照、CTA 前的停留點。</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>意象與氣質層</h2>
+      <div class="image-band">
+        <div class="atmosphere-grid">
+          <div class="mood-card calligraphy-card">
+            <h4>1. 「覺」書法幽靈背景</h4>
+            <p>單字像水印一樣只負責定氣質，不去搶標題。適合封面與觀照頁。</p>
+          </div>
+
+          <div class="mood-card fiber-card">
+            <h4>5 / 7. 宣紙纖維與紙質感</h4>
+            <p>把米白底從「乾淨卡片」往「有紙張生命感」推一點，會很有層次。</p>
+          </div>
+
+          <div class="mood-card mist-card">
+            <h4>6. 淡墨暈染</h4>
+            <p>不是國畫背景，而是像一口氣散在紙上的霧，適合留白多的頁面。</p>
+          </div>
+
+          <div class="mood-card grid-frame">
+            <h4>18. 暗格框線</h4>
+            <p>在極淡背景中放入結構格線，讓整體更像思考座標或觀測圖。</p>
+          </div>
+        </div>
+
+        <div class="atmosphere-grid">
+          <div class="mood-card focus-halo">
+            <h4>20. 光圈聚焦</h4>
+            <p>讓重點句像被看見，而不是被強調。適合金句卡與經句頁中央。</p>
+          </div>
+
+          <div class="mood-card">
+            <h4>12. 中軸經句排法</h4>
+            <div class="vertical-sutra">
+              <div class="sutra-rail">觀照</div>
+              <div>
+                <div class="type-lg" style="margin-bottom: 8px;">諸法因緣生<br><span class="foil-text">諸法因緣滅</span></div>
+                <p class="type-xs">用中軸感讓這頁從一般說明頁，變成更有儀式感的觀照頁。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mood-card">
+            <h4>13. 低調燙金 / 金屬墨</h4>
+            <p><span class="foil-text" style="font-size: 24px; font-weight: 900;">不是亮金，是微光感的法句</span></p>
+            <p style="margin-top: 10px;">適合經句、金句、封面主命題。只建議用在最重要的 1 句。</p>
+          </div>
+
+          <div class="mood-card">
+            <h4>23. 浮水印概念字系統</h4>
+            <p>不只「覺」，還可以建立一組概念字庫，讓系列感更穩。</p>
+            <div class="ghost-words">
+              <span>覺</span>
+              <span>觀</span>
+              <span>緣</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="atmosphere-grid">
+          <div class="mood-card">
+            <h4>15. 玻璃上覆紙片</h4>
+            <div class="glass-paper">
+              <strong class="type-sm">像是在霧面玻璃上，貼上一張寫著重點的紙片。</strong>
+            </div>
+          </div>
+
+          <div class="mood-card">
+            <h4>27. 輔助色加入</h4>
+            <p>不一定只有橘色。可以引入煙綠、灰藍、舊墨灰，讓系統更成熟。</p>
+            <div class="palette-alt">
+              <span style="background: #c97a2b;"></span>
+              <span style="background: #758579;"></span>
+              <span style="background: #7d8ea0;"></span>
+              <span style="background: #6f675d;"></span>
+            </div>
+          </div>
+
+          <div class="mood-card">
+            <h4>書法 + 印章搭配</h4>
+            <p>如果你想要更完整的東方語彙，最穩的不是滿版古風，而是「大水印字 + 小章」。</p>
+            <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px;">
+              <span class="mini-stamp">觀</span>
+              <span class="type-sm">讓章只做點睛，不做主視覺。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>推薦配色組合</h2>
+      <div class="combo-grid">
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #f7ead7 0%, #ead3b5 100%); color: #1f211d;">
+            <div class="combo-eyebrow" style="color: #c97a2b;">Buddhist Soft 01</div>
+            <div class="combo-title">經卷暖紙<br>安定、柔和、紙感</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #1f211d;"></span>
+              <span style="background: #c97a2b;"></span>
+              <span style="background: #f0cba2;"></span>
+              <span style="background: #f7e6d2;"></span>
+            </div>
+            <p>適合：佛法白話化、觀照、經句頁、溫柔金句頁。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #fff8ed 0%, #f0d9bc 100%); color: #2a1f17;">
+            <div class="combo-eyebrow" style="color: #b86f2b;">Buddhist Soft 02</div>
+            <div class="combo-title">淡橘法句<br>明亮、親近、好入口</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #2a1f17;"></span>
+              <span style="background: #b86f2b;"></span>
+              <span style="background: #f0cba2;"></span>
+              <span style="background: #f7e6d2;"></span>
+            </div>
+            <p>適合：封面、短金句、比較想讓陌生人快速進入的佛法題材。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #f8f1e7 0%, #dfc7a7 100%); color: #251b13;">
+            <div class="combo-eyebrow" style="color: #9d632a;">Buddhist Soft 03</div>
+            <div class="combo-title">沉香米金<br>穩、厚、有儀式感</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #251b13;"></span>
+              <span style="background: #9d632a;"></span>
+              <span style="background: #dfc7a7;"></span>
+              <span style="background: #f8f1e7;"></span>
+            </div>
+            <p>適合：經句、術語解釋、比較深的觀照頁。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #fbf6ef 0%, #ded2c4 100%); color: #2a241f;">
+            <div class="combo-eyebrow" style="color: #8b8178;">Buddhist Soft 04</div>
+            <div class="combo-title">霧灰觀照<br>低飽和、安靜、克制</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #2a241f;"></span>
+              <span style="background: #8b8178;"></span>
+              <span style="background: #d8d0c7;"></span>
+              <span style="background: #fbf6ef;"></span>
+            </div>
+            <p>適合：反思、覺察練習、收尾提問，不會太亮。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #f7efe5 0%, #e6c8a2 100%); color: #2b2017;">
+            <div class="combo-eyebrow" style="color: #b86f2b;">Buddhist Soft 05</div>
+            <div class="combo-title">柔光琥珀<br>溫暖、祝福、輕神聖</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #3d2d21;"></span>
+              <span style="background: #c97a2b;"></span>
+              <span style="background: #e6a25a;"></span>
+              <span style="background: #f0cba2;"></span>
+            </div>
+            <p>適合：咒語、願力、祝福、比較暖的佛法觀照。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #f8f5ef 0%, #ece6dd 100%); color: #2a241f;">
+            <div class="combo-eyebrow" style="color: #9b8c7c;">Buddhist Soft 06</div>
+            <div class="combo-title">極簡法句<br>留白多、字很乾淨</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #1f211d;"></span>
+              <span style="background: #9b8c7c;"></span>
+              <span style="background: #d8d0c7;"></span>
+              <span style="background: #fffaf2;"></span>
+            </div>
+            <p>適合：一句經句、一頁一念、超短金句、收尾頁。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #fff4e6 0%, #e7b97f 100%); color: #271b11;">
+            <div class="combo-eyebrow" style="color: #a75f21;">Buddhist Soft 07</div>
+            <div class="combo-title">夕照經紙<br>更暖、更有能量</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #271b11;"></span>
+              <span style="background: #a75f21;"></span>
+              <span style="background: #e7b97f;"></span>
+              <span style="background: #fff4e6;"></span>
+            </div>
+            <p>適合：封面、祝福、比較有光感的金句頁。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #f6efe4 0%, #cab89e 100%); color: #231a13;">
+            <div class="combo-eyebrow" style="color: #7d6551;">Buddhist Soft 08</div>
+            <div class="combo-title">舊墨宣紙<br>沉穩、古典、不浮誇</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #231a13;"></span>
+              <span style="background: #7d6551;"></span>
+              <span style="background: #cab89e;"></span>
+              <span style="background: #f6efe4;"></span>
+            </div>
+            <p>適合：書法字、印章、法句、比較古典的觀照題材。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #faf0df 0%, #d9aa6d 100%); color: #2c1d11;">
+            <div class="combo-eyebrow" style="color: #9f5b1e;">Buddhist Soft 09</div>
+            <div class="combo-title">低調金墨<br>經句微光、質感更強</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #2c1d11;"></span>
+              <span style="background: #9f5b1e;"></span>
+              <span style="background: #d9aa6d;"></span>
+              <span style="background: #faf0df;"></span>
+            </div>
+            <p>適合：經句中軸、低調燙金、最重要的一句核心法句。</p>
+          </div>
+        </div>
+
+        <div class="combo-card">
+          <div class="combo-visual" style="background: linear-gradient(180deg, #fffaf2 0%, #eadfce 100%); color: #211c17;">
+            <div class="combo-eyebrow" style="color: #c97a2b;">Buddhist Soft 10</div>
+            <div class="combo-title">晨光白紙<br>乾淨、明亮、可長期使用</div>
+          </div>
+          <div class="combo-meta">
+            <div class="combo-swatches">
+              <span style="background: #211c17;"></span>
+              <span style="background: #c97a2b;"></span>
+              <span style="background: #eadfce;"></span>
+              <span style="background: #fffaf2;"></span>
+            </div>
+            <p>適合：大多數佛法白話輪播，作為最穩的預設配色。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>常見設計指令白話表</h2>
+      <p class="type-xs" style="margin: -4px 0 14px; color: var(--muted);">這一區是給我們之後溝通用的共用語言。不是 HTML 原生命令，而是設計工作裡常見的方向詞。看到這些詞時，可以直接理解成對版面、字體、模組、互動感的要求。</p>
+
+      <div class="term-table">
+        <div class="term-header">
+          <div>詞</div>
+          <div>白話意思</div>
+          <div>常用在哪</div>
+          <div>IG 輪播適配</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">review</div>
+          <div>幫這份設計做檢查、審稿、挑問題。</div>
+          <div class="term-use">排版密度、字級、視覺層級、文案和畫面有沒有互相打架。</div>
+          <div class="term-fit"><strong>很有用</strong>。等於先做一輪設計體檢。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">SVG</div>
+          <div>用向量圖做符號、線條、框、圖示、浮水印，不只是放圖片。</div>
+          <div class="term-use">分隔線、宗教符號、幾何圖案、路徑感、角落裝飾。</div>
+          <div class="term-fit"><strong>有用</strong>。很適合提升輪播精緻度。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">拖曳</div>
+          <div>讓元件能被拖動，或做出可操作的互動感。</div>
+          <div class="term-use">網站展示頁、作品集、互動式專題。</div>
+          <div class="term-fit">對 IG 靜態輪播 <strong>幫助最小</strong>，通常先不用。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">serif 標題</div>
+          <div>標題改用襯線字，讓畫面更像刊物、哲學書、展覽文宣。</div>
+          <div class="term-use">封面、大標、金句頁、經句頁。</div>
+          <div class="term-fit"><strong>有用</strong>。適合佛法、觀照、較有儀式感的主題。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">留白</div>
+          <div>故意不塞滿，讓重點更清楚，畫面有呼吸。</div>
+          <div class="term-use">封面、金句頁、收束頁、過場頁。</div>
+          <div class="term-fit"><strong>非常有用</strong>。是高級感的核心來源之一。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">editorial</div>
+          <div>把頁面做得像雜誌專題或出版物，不像資訊卡。</div>
+          <div class="term-use">哲學、佛法、概念型輪播、品牌感較強的內容。</div>
+          <div class="term-fit"><strong>很適合</strong>。尤其適合你想走深度感的題目。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">soft divider</div>
+          <div>很淡、很短、存在感低的分隔線，用來讓段落呼吸。</div>
+          <div class="term-use">主標和副標中間、上下兩段之間、金句頁收束。</div>
+          <div class="term-fit"><strong>很有用</strong>。能讓版面更穩，不會太硬。</div>
+        </div>
+
+        <div class="term-row">
+          <div class="term-name">watermark</div>
+          <div>淡淡的大字、圖案、符號，放在背景當氣氛，不當主內容。</div>
+          <div class="term-use">右上角單字、背景概念字、宗教字、浮印。</div>
+          <div class="term-fit"><strong>有用</strong>。適合做精神性和記憶點。</div>
+        </div>
+      </div>
+
+      <div class="command-grid">
+        <div class="command-card">
+          <strong>排版檢查類</strong>
+          <p>`review`、`layout`、`hierarchy`、`留白` 這類詞，通常是在調整頁面密度和重點順序。重點不是加東西，而是看哪裡該刪、哪裡該退後。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>視覺風格類</strong>
+          <p>`SVG`、`serif 標題`、`editorial`、`watermark`、`soft divider` 這類詞，是在指定畫面的氣質。它們最常決定一頁看起來像模板，還是像作品。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>互動效果類</strong>
+          <p>`拖曳`、hover、視差感，通常比較適合網站或展示頁。做 IG 輪播時，除非是為了預覽過程，不然優先度通常很低。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>之後可直接這樣下</strong>
+          <p>例如：`這篇走 editorial、serif 標題、留白多一點、加 soft divider`。看到這種句子時，就代表要朝更乾淨、更像刊物的方向整理。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>五種金句模板</h2>
+      <p class="type-xs" style="margin: -4px 0 14px; color: var(--muted);">金句模板預設使用左右長型區塊，適合橫向承接一句核心句；只有做元件展示時才縮成小卡。</p>
+      <div class="quote-template-grid">
+        <div class="quote-template rail-quote">
+          <div class="template-label">Template 01 / 左線定錨</div>
+          <div class="template-line">你不是被事情困住<br><span style="color: var(--amber);">是被定義困住</span></div>
+          <p class="template-note">適合：核心觀點、頁面中段轉折、需要安靜但有力的結論。</p>
+        </div>
+
+        <div class="quote-template double-quote">
+          <div class="template-label">Template 02 / 左右雙線</div>
+          <div class="template-line">覺察的起點不是改變<br><span style="color: var(--amber);">而是先看見</span></div>
+          <p class="template-note">適合：收尾金句、可截圖分享的主句、輪播最後一頁。</p>
+        </div>
+
+        <div class="quote-template minimal-quote">
+          <div class="template-label">Template 03 / 極簡留白</div>
+          <div class="template-line">原來我一直<br><span style="color: var(--amber);">重複同樣的模式</span></div>
+          <p class="template-note">適合：短句、佛法觀照、需要大量呼吸感的頁面。</p>
+        </div>
+
+        <div class="quote-template sutra-quote">
+          <div class="template-label">Template 04 / 經句中軸</div>
+          <div class="template-line">諸法因緣生<br>諸法因緣滅</div>
+          <p class="template-note">適合：佛法原句、術語解釋、觀照頁、需要儀式感的核心句。</p>
+        </div>
+
+        <div class="quote-template question-quote">
+          <div class="template-label">Template 05 / 反思提問</div>
+          <div class="template-line">我對這件事<br>有什麼不知不覺的定義？</div>
+          <p class="template-note">適合：CTA 前的低壓提問、覺察練習、留言誘導替代句。</p>
+        </div>
+
+        <div class="quote-template stamp-quote">
+          <div class="template-label">Bonus / 印章收束</div>
+          <div class="template-line">看見因緣<br><span style="color: var(--amber);">黏著就會慢慢鬆開</span></div>
+          <p class="template-note">可替換前五種任一模板的角落裝飾，適合佛法、修行、觀照主題。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>文案重組公式</h2>
+      <p class="type-xs" style="margin: -4px 0 14px; color: var(--muted);">這一區不是在教你照抄句子，而是教你怎麼把原始文案拆成「可排版、可突出、可閱讀」的輪播結構。</p>
+      <div class="command-grid">
+        <div class="command-card">
+          <strong>公式 01 / 三層拆句</strong>
+          <p>`引子 / 主句 / 補句`。先用一個短引子交代情境，再拉出一個真正要被記住的主句，最後補一行幫讀者理解，不要三句都同樣重。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>公式 02 / 鋪陳後再爆點</strong>
+          <p>`現象 2-3 行 + 關鍵詞 1 行`。前面正常講，最後一行才放最亮的詞，通常用顏色、字重或 foil text 提醒眼睛停下來。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>公式 03 / 先白話再結論</strong>
+          <p>`白話描述 / 命名 / 詮釋`。適合研究、佛法、抽象概念。先讓人懂，再幫它命名，最後用一句話收成觀點。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>公式 04 / 問句做轉折</strong>
+          <p>`情境 / 問句 / 回答`。中段卡住時很好用。問句會自然放大注意力，後面的回答就能順勢成為視覺主軸。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>公式 05 / 中央只留核心詞</strong>
+          <p>`前情小字 / 核心詞大字 / 收束小字`。這就是 S5 那種做法。真正要被記住的通常不是整段，而是一個名詞、一個比喻、一個判斷。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>公式 06 / 原文不要整段貼</strong>
+          <p>原稿是素材，不是成品。輪播文案通常要先刪 30% 到 60%，再重排順序，不然就算視覺很美，讀感還是會像逐字稿。</p>
+        </div>
+      </div>
+
+      <div class="command-grid">
+        <div class="command-card">
+          <strong>S4 型公式 / 發現頁</strong>
+          <p>`小標` 當異常訊號，`主標` 把發現說成人話，`內文` 先列現象，`金句盒` 再把推論抽成一句概念。適合：研究結果、反轉、意外發現。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>S5 型公式 / 觀照頁</strong>
+          <p>`前情小字` 先鋪氛圍，`核心句大字` 放中間，`關鍵詞` 單獨發亮，`divider` 把節奏切開，`收束句` 放底部。適合：佛法、洞見、靜態高潮頁。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>字級分工</strong>
+          <p>`type-2xs` 放頁面標籤，`type-sm` 放鋪陳和補句，`type-md` 放主要敘述，`type-lg` 放核心句，`foil-text` 或 amber span 只留給真正的重點詞。</p>
+        </div>
+
+        <div class="command-card">
+          <strong>換行規則</strong>
+          <p>每一行只講一個節拍。不要為了平均字數換行，要為了讓重點停住換行。通常「轉折前換行、重點詞前換行、結論句獨立一行」最有效。</p>
+        </div>
+      </div>
+
+      <div class="command-card" style="margin-top: 14px;">
+        <strong>下次可直接這樣下指令</strong>
+        <p>`請先把原文改寫成 6 頁 IG 輪播分鏡，每頁用 引子 / 主句 / 補句 的方式重組，不要照貼原文。重要詞請單獨拉出來，並標示哪一頁適合用 module-hero、rail-quote、sutra-quote 或 double-quote。`</p>
+      </div>
+    </section>
+
+    <section class="footer-note">
+      這份討論板的用途，是先把「視覺語彙」講清楚，再決定哪些模組要進正式模板。下一步很適合做兩件事：一是把這些命名整理成固定 CSS 規格，二是挑一篇輪播做真正的模組化重構，確認系統夠不夠好用。
+    </section>
+  </main>
+</body>
+</html>
